@@ -1,0 +1,29 @@
+{
+  "name": "@dairy/local",
+  "version": "1.0.0",
+  "description": "Local Express server that adapts HTTP requests into API Gateway events and invokes the Lambda handlers",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "start:dev": "nodemon src/index.ts",
+    "start": "node --env-file=../../.env --no-warnings=ExperimentalWarning --loader ts-node/esm src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "cleanup": "rm -rf dist && rm -rf node_modules"
+  },
+  "dependencies": {
+    "@dairy/dal": "workspace:^",
+    "@dairy/lambda-functions": "workspace:^",
+    "@dairy/lib": "workspace:^",
+    "express": "catalog:local",
+    "reflect-metadata": "catalog:backend"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "catalog:types",
+    "@types/express": "catalog:types",
+    "@types/node": "catalog:types",
+    "nodemon": "catalog:script",
+    "ts-node": "catalog:backend",
+    "typescript": "catalog:core"
+  }
+}

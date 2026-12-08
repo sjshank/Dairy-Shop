@@ -1,0 +1,24 @@
+{
+  "name": "@dairy/lambda-functions",
+  "version": "1.0.0",
+  "description": "Dairy Shop API handlers - one folder per route action, wrapped with defaultMiddyHandler",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "cleanup": "rm -rf dist && rm -rf node_modules"
+  },
+  "dependencies": {
+    "@dairy/dal": "workspace:^",
+    "@dairy/lib": "workspace:^",
+    "@middy/core": "catalog:backend",
+    "reflect-metadata": "catalog:backend",
+    "tsyringe": "catalog:backend",
+    "zod": "catalog:core"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "catalog:types",
+    "@types/node": "catalog:types",
+    "typescript": "catalog:core"
+  }
+}

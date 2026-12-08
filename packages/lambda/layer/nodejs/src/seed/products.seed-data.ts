@@ -1,0 +1,55 @@
+import { PostProductDto, ProductCategory } from "@dairy/dal/schemas";
+
+/** The 5 products seeded into the catalogue on a fresh database. */
+export const SEED_PRODUCTS: PostProductDto[] = [
+  {
+    sku: "MILK-WHOLE-1L",
+    name: "Farm Fresh Whole Milk",
+    description: "Pasteurised full-cream cow milk with 3.5% fat, sourced daily from local farms.",
+    category: ProductCategory.MILK,
+    price: 1.49,
+    unit: "1 L",
+    stockQuantity: 120,
+    imageUrl: null,
+  },
+  {
+    sku: "CHEESE-CHED-200G",
+    name: "Aged Cheddar Cheese",
+    description: "Sharp, crumbly cheddar matured for 12 months. Great for sandwiches and cheese boards.",
+    category: ProductCategory.CHEESE,
+    price: 4.99,
+    unit: "200 g",
+    stockQuantity: 60,
+    imageUrl: null,
+  },
+  {
+    sku: "YOG-GREEK-500G",
+    name: "Greek Yogurt",
+    description: "Thick, strained plain yogurt high in protein with live active cultures.",
+    category: ProductCategory.YOGURT,
+    price: 3.29,
+    unit: "500 g",
+    stockQuantity: 80,
+    imageUrl: null,
+  },
+  {
+    sku: "BUTTER-SALT-250G",
+    name: "Salted Butter",
+    description: "Creamy churned butter with a pinch of sea salt.",
+    category: ProductCategory.BUTTER,
+    price: 2.79,
+    unit: "250 g",
+    stockQuantity: 75,
+    imageUrl: null,
+  },
+  {
+    sku: "GHEE-PURE-500ML",
+    name: "Pure Cow Ghee",
+    description: "Traditional clarified butter slow-cooked for a rich, nutty aroma.",
+    category: ProductCategory.GHEE,
+    price: 8.99,
+    unit: "500 ml",
+    stockQuantity: 40,
+    imageUrl: null,
+  },
+];

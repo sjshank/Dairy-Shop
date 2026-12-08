@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dairy_user
+      POSTGRES_PASSWORD: dairy_password
+      POSTGRES_DB: dairy_shop
+    ports:
+      - "5433:5432"
+    volumes:
+      - dairy-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dairy_user -d dairy_shop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  dairy-pg-data:

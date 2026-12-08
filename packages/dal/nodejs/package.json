@@ -1,0 +1,48 @@
+{
+  "name": "@dairy/dal",
+  "version": "1.0.0",
+  "description": "Dairy Shop data access layer - TypeORM entities, Zod schemas (DTO contracts) and migrations",
+  "private": true,
+  "type": "module",
+  "module": "./src/index.js",
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "require": "./src/index.js"
+    },
+    "./entity": {
+      "import": "./src/entity/index.js",
+      "require": "./src/entity/index.js"
+    },
+    "./schemas": {
+      "import": "./src/schemas/index.js",
+      "require": "./src/schemas/index.js"
+    },
+    "./utils": {
+      "import": "./src/utils/async-service.js",
+      "require": "./src/utils/async-service.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "db:create": "tsx --env-file=../../../.env src/scripts/create-database.ts",
+    "migration:run": "tsx --env-file=../../../.env src/scripts/run-migrations.ts",
+    "migration:revert": "tsx --env-file=../../../.env src/scripts/run-migrations.ts --revert",
+    "migration:show": "tsx --env-file=../../../.env ./node_modules/typeorm/cli.js migration:show -d ./src/datasource.ts",
+    "migration:generate": "tsx --env-file=../../../.env ./node_modules/typeorm/cli.js migration:generate -d ./src/datasource.ts",
+    "cleanup": "rm -rf dist && rm -rf node_modules"
+  },
+  "dependencies": {
+    "pg": "catalog:backend",
+    "reflect-metadata": "catalog:backend",
+    "tsyringe": "catalog:backend",
+    "typeorm": "catalog:backend",
+    "zod": "catalog:core"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:types",
+    "@types/pg": "catalog:types",
+    "tsx": "catalog:script",
+    "typescript": "catalog:core"
+  }
+}

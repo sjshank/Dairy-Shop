@@ -1,0 +1,29 @@
+{
+  "name": "@dairy/web",
+  "version": "1.0.0",
+  "description": "Dairy Shop web app - Next.js (pages router), MUI, TanStack Query and Zustand",
+  "private": true,
+  "scripts": {
+    "start:dev": "next dev --port 3000",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "cleanup": "rm -rf out && rm -rf .next && rm -rf node_modules"
+  },
+  "dependencies": {
+    "@emotion/react": "catalog:frontend",
+    "@emotion/styled": "catalog:frontend",
+    "@mui/icons-material": "catalog:frontend",
+    "@mui/material": "catalog:frontend",
+    "@tanstack/react-query": "catalog:frontend",
+    "next": "catalog:frontend",
+    "react": "catalog:frontend",
+    "react-dom": "catalog:frontend",
+    "zustand": "catalog:frontend"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:types",
+    "@types/react": "catalog:types",
+    "@types/react-dom": "catalog:types",
+    "typescript": "catalog:core"
+  }
+}

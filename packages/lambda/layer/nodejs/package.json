@@ -1,0 +1,49 @@
+{
+  "name": "@dairy/lib",
+  "version": "1.0.0",
+  "description": "Dairy Shop shared Lambda layer - middlewares, models, repositories, services and seed",
+  "private": true,
+  "type": "module",
+  "module": "./src/index.js",
+  "exports": {
+    "./middlewares": {
+      "import": "./src/middlewares/index.js",
+      "require": "./src/middlewares/index.js"
+    },
+    "./models": {
+      "import": "./src/models/index.js",
+      "require": "./src/models/index.js"
+    },
+    "./services": {
+      "import": "./src/services/index.js",
+      "require": "./src/services/index.js"
+    },
+    "./utils": {
+      "import": "./src/utils/index.js",
+      "require": "./src/utils/index.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "seed": "node --env-file=../../../../.env --no-warnings=ExperimentalWarning --loader ts-node/esm src/seed/index.ts",
+    "test": "vitest",
+    "test:unit": "vitest run",
+    "cleanup": "rm -rf dist && rm -rf node_modules"
+  },
+  "dependencies": {
+    "@dairy/dal": "workspace:^",
+    "@middy/core": "catalog:backend",
+    "jose": "catalog:backend",
+    "reflect-metadata": "catalog:backend",
+    "tsyringe": "catalog:backend",
+    "typeorm": "catalog:backend",
+    "zod": "catalog:core"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "catalog:types",
+    "@types/node": "catalog:types",
+    "ts-node": "catalog:backend",
+    "typescript": "catalog:core",
+    "vitest": "catalog:test"
+  }
+}

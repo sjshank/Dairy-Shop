@@ -1,0 +1,48 @@
+{
+  "name": "@dairy/root",
+  "version": "1.0.0",
+  "description": "Dairy Shop - a CRUD + cart + checkout replica of the LPS Legal Platform architecture",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "all": "pnpm -r --if-present",
+    "dal": "pnpm --filter @dairy/dal",
+    "lib": "pnpm --filter @dairy/lib",
+    "lambda": "pnpm --filter @dairy/lambda-functions",
+    "local": "pnpm --filter @dairy/local",
+    "web": "pnpm --filter @dairy/web",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:create": "pnpm dal db:create",
+    "db:migrate": "pnpm dal migration:run",
+    "db:revert": "pnpm dal migration:revert",
+    "db:seed": "pnpm lib seed",
+    "db:setup": "pnpm db:create && pnpm db:migrate && pnpm db:seed",
+    "dev:api": "pnpm local start:dev",
+    "dev:web": "pnpm web start:dev",
+    "dev": "pnpm --parallel --filter @dairy/local --filter @dairy/web start:dev",
+    "typecheck": "pnpm all typecheck",
+    "test:unit": "pnpm all test:unit",
+    "build:web": "pnpm web build",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "prettier": "prettier --write \"packages/**/src/**/*.{ts,tsx}\"",
+    "prettier:check": "prettier --check \"packages/**/src/**/*.{ts,tsx}\""
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:lint",
+    "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
+    "eslint-config-prettier": "catalog:lint",
+    "eslint-plugin-jsdoc": "catalog:lint",
+    "globals": "catalog:core",
+    "prettier": "catalog:dev-tools",
+    "typescript": "catalog:core",
+    "typescript-eslint": "catalog:lint"
+  }
+}
