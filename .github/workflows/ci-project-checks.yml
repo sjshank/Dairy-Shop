@@ -24,9 +24,16 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "24"
+          # Enable caching for pnpm dependencies for dependency installation
+          # this cache is for pnpm packages store not node_modules
           cache: "pnpm"
 
+          # It tells the cache action to use the pnpm-lock.yaml file to determine if the cache is still valid.
+          # If the pnpm-lock.yaml file changes, the cache will be invalidated and a new cache will be created.
+          cache-dependency-path: pnpm-lock.yaml
+
       - name: Install dependencies
+        # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
         run: pnpm install --frozen-lockfile
 
       - name: Lint
