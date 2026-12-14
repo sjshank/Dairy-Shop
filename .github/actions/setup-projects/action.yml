@@ -16,4 +16,8 @@ runs:
         cache-dependency-path: "pnpm-lock.yaml"
     - name: Install dependencies
       # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
+      # why shell is specified as bash
+      # By default, GitHub Actions uses sh for running commands.
+      # Specifying shell as bash ensures that the command runs in a bash shell, which may be necessary for certain scripts or commands that rely on bash-specific features.
+      shell: bash
       run: pnpm install --frozen-lockfile
