@@ -1,0 +1,33 @@
+name: Reusable Check
+
+on:
+  workflow_call:
+    inputs:
+      check:
+        required: true
+        type: string
+
+jobs:
+  check:
+    name: Run ${{ inputs.check }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        # uses: actions/checkout@FULL_COMMIT_SHA # v7
+        # Get the SHA from the action’s official GitHub repository https://github.com/actions/checkout/tags
+        # Replace FULL_COMMIT_SHA with the desired commit SHA for the checkout action.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
+
+      - name: Run check
+        shell: bash
+        env:
+          CHECK: ${{ inputs.check }}
+        run: |
+          case "$CHECK" in
+            lint) pnpm lint ;;
+            typecheck) pnpm typecheck ;;
+            unit-tests) pnpm test:unit ;;
+            *) echo "Unsupported check: $CHECK" >&2; exit 1 ;;
+          esac
