@@ -1,4 +1,4 @@
-name: Reusable Check
+name: CI Shared Checks
 
 on:
   workflow_call:
