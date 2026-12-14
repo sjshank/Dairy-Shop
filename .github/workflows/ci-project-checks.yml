@@ -64,6 +64,12 @@ jobs:
       - name: Setup project
         uses: ./.github/actions/setup-projects
       - name: Build web app
+        # Set the base path for the web app based on the branch. For the main branch, use '/Dairy-Shop', otherwise use an empty string.
+        # why we need to set NEXT_PUBLIC_BASE_PATH
+        # The web app may be served from a subdirectory, especially for the main branch where it is served from '/Dairy-Shop'.
+        # Setting this environment variable ensures that the build process correctly configures the base path for the application.
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ github.ref == 'refs/heads/main' && '/Dairy-Shop' || '' }}
         run: pnpm build:web
       - name: Upload web build
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -72,3 +78,33 @@ jobs:
           path: packages/web/out
           if-no-files-found: error
           retention-days: 7
+
+        # what are we doing here ?
+        # This step uploads the built web app as an artifact specifically for GitHub Pages deployment.
+        # It only runs for the main branch and not for pull requests, ensuring that only the main branch's build is used for Pages.
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: packages/web/out
+
+  # what we are doing here ?
+  # This job deploys the web app to GitHub Pages, but only for the main branch and not for pull requests.
+  # It uses the artifact uploaded in the build job and sets up the necessary permissions and environment for deployment.
+  deploy-web:
+    name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
