@@ -24,21 +24,10 @@ jobs:
         # Get the SHA from the action’s official GitHub repository https://github.com/actions/checkout/tags
         # Replace FULL_COMMIT_SHA with the desired commit SHA for the checkout action.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - name: Setup Nodejs
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "24"
-          cache: pnpm
-          # It tells the cache action to use the pnpm-lock.yaml file to determine if the cache is still valid.
-          # If the pnpm-lock.yaml file changes, the cache will be invalidated and a new cache will be created.
-          # Enable caching for pnpm dependencies for dependency installation
-          # this cache is for pnpm packages store not node_modules
-          cache-dependency-path: pnpm-lock.yaml
-      - name: Install dependencies
-        # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
-        run: pnpm install --frozen-lockfile
+
+      # Setup the project by installing Node.js, pnpm, and project dependencies using the custom setup-projects action.
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
       - name: Lint
         run: pnpm lint
 
@@ -48,21 +37,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - name: Setup Nodejs
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "24"
-          cache: pnpm
-          # It tells the cache action to use the pnpm-lock.yaml file to determine if the cache is still valid.
-          # If the pnpm-lock.yaml file changes, the cache will be invalidated and a new cache will be created.
-          # Enable caching for pnpm dependencies for dependency installation
-          # this cache is for pnpm packages store not node_modules
-          cache-dependency-path: pnpm-lock.yaml
-      - name: Install dependencies
-        # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
-        run: pnpm install --frozen-lockfile
+      # Setup the project by installing Node.js, pnpm, and project dependencies using the custom setup-projects action.
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
       - name: Typecheck
         run: pnpm typecheck
   unit-tests:
@@ -71,21 +48,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - name: Setup Nodejs
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "24"
-          cache: pnpm
-          # It tells the cache action to use the pnpm-lock.yaml file to determine if the cache is still valid.
-          # If the pnpm-lock.yaml file changes, the cache will be invalidated and a new cache will be created.
-          # Enable caching for pnpm dependencies for dependency installation
-          # this cache is for pnpm packages store not node_modules
-          cache-dependency-path: pnpm-lock.yaml
-      - name: Install dependencies
-        # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
-        run: pnpm install --frozen-lockfile
+      # Setup the project by installing Node.js, pnpm, and project dependencies using the custom setup-projects action.
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
       - name: Unit tests
         run: pnpm test:unit
   build:
@@ -95,21 +60,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-      - name: Setup Nodejs
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "24"
-          cache: pnpm
-          # It tells the cache action to use the pnpm-lock.yaml file to determine if the cache is still valid.
-          # If the pnpm-lock.yaml file changes, the cache will be invalidated and a new cache will be created.
-          # Enable caching for pnpm dependencies for dependency installation
-          # this cache is for pnpm packages store not node_modules
-          cache-dependency-path: pnpm-lock.yaml
-      - name: Install dependencies
-        # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
-        run: pnpm install --frozen-lockfile
+      # Setup the project by installing Node.js, pnpm, and project dependencies using the custom setup-projects action.
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
       - name: Build web app
         run: pnpm build:web
       - name: Upload web build
