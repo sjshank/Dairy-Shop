@@ -21,19 +21,19 @@ concurrency:
 jobs:
   lint:
     name: Lint
-    uses: ./.github/workflows/reusable-check.yml
+    uses: ./.github/workflows/ci-shared-checks.yml
     with:
       check: lint
 
   typecheck:
     name: Typecheck
-    uses: ./.github/workflows/reusable-check.yml
+    uses: ./.github/workflows/ci-shared-checks.yml
     with:
       check: typecheck
 
   unit-tests:
     name: Unit Tests
-    uses: ./.github/workflows/reusable-check.yml
+    uses: ./.github/workflows/ci-shared-checks.yml
     with:
       check: unit-tests
   build:
