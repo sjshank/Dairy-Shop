@@ -1,49 +1,125 @@
+---
 name: CI Project Checks
-
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
-
+"on":
+  push: null
+  pull_request: null
+  workflow_dispatch: null
 permissions:
   contents: read
-
 jobs:
   project-checks:
     name: Run project checks
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-
       - name: Install pnpm
         uses: pnpm/action-setup@v6
-
       - name: Setup Nodejs
         uses: actions/setup-node@v7
         with:
           node-version: "24"
-          # Enable caching for pnpm dependencies for dependency installation
-          # this cache is for pnpm packages store not node_modules
-          cache: "pnpm"
-
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Type Check
+        run: pnpm typecheck
+      - name: Unit Tests
+        run: pnpm test:unit
+      - name: Build web app
+        run: pnpm build:web
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - name: Setup Nodejs
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
           # It tells the cache action to use the pnpm-lock.yaml file to determine if the cache is still valid.
           # If the pnpm-lock.yaml file changes, the cache will be invalidated and a new cache will be created.
+          # Enable caching for pnpm dependencies for dependency installation
+          # this cache is for pnpm packages store not node_modules
           cache-dependency-path: pnpm-lock.yaml
-
       - name: Install dependencies
         # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
         run: pnpm install --frozen-lockfile
-
       - name: Lint
         run: pnpm lint
 
-      - name: Type Check
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - name: Setup Nodejs
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+          # It tells the cache action to use the pnpm-lock.yaml file to determine if the cache is still valid.
+          # If the pnpm-lock.yaml file changes, the cache will be invalidated and a new cache will be created.
+          # Enable caching for pnpm dependencies for dependency installation
+          # this cache is for pnpm packages store not node_modules
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
         run: pnpm typecheck
-
-      - name: Unit Tests
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - name: Setup Nodejs
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+          # It tells the cache action to use the pnpm-lock.yaml file to determine if the cache is still valid.
+          # If the pnpm-lock.yaml file changes, the cache will be invalidated and a new cache will be created.
+          # Enable caching for pnpm dependencies for dependency installation
+          # this cache is for pnpm packages store not node_modules
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
         run: pnpm test:unit
-
-      - name: Build web app
+  build:
+    name: Build web app
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck, unit-tests]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - name: Setup Nodejs
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+          # It tells the cache action to use the pnpm-lock.yaml file to determine if the cache is still valid.
+          # If the pnpm-lock.yaml file changes, the cache will be invalidated and a new cache will be created.
+          # Enable caching for pnpm dependencies for dependency installation
+          # this cache is for pnpm packages store not node_modules
+          cache-dependency-path: pnpm-lock.yaml
+      - name: Install dependencies
+        # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
         run: pnpm build:web
