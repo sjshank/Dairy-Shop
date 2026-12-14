@@ -6,6 +6,13 @@ name: CI Project Checks
   workflow_dispatch: null
 permissions:
   contents: read
+
+# Concurrency settings to ensure only one workflow run per branch or pull request is active at a time and to cancel any in-progress runs for the same branch or pull request.
+concurrency:
+  # Ensure that only one workflow run per branch or pull request is active at a time.
+  group: ${{ github.workflow }}-${{ github.event_name}}-${{ github.event.pull_request.number || github.ref }}
+  # Cancel any in-progress runs for the same branch or pull request to avoid redundant executions.
+  cancel-in-progress: ${{github.event_name == 'pull_request'}}
 jobs:
   lint:
     name: Lint
