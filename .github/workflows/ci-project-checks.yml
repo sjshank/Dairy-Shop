@@ -75,7 +75,7 @@ jobs:
       - name: Install dependencies
         # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
         run: pnpm install --frozen-lockfile
-      - name: Typecheck
+      - name: Unit tests
         run: pnpm test:unit
   build:
     name: Build web app
@@ -99,5 +99,12 @@ jobs:
       - name: Install dependencies
         # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
         run: pnpm install --frozen-lockfile
-      - name: Typecheck
+      - name: Build web app
         run: pnpm build:web
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: dairy-web-build
+          path: packages/web/out
+          if-no-files-found: error
+          retention-days: 7
