@@ -24,4 +24,10 @@ jobs:
         shell: bash
         env:
           CHECK: ${{ inputs.check }}
-        run: pnpm run "$CHECK"
+        run: |
+          case "$CHECK" in
+            lint) pnpm lint ;;
+            typecheck) pnpm typecheck ;;
+            unit-tests) pnpm test:unit ;;
+            *) echo "Unsupported check: $CHECK" >&2; exit 1 ;;
+          esac
