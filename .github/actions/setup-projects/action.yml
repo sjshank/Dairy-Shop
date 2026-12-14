@@ -1,0 +1,23 @@
+name: Setup Projects
+description: Action to setup projects for the repository. Install Node.js, pnpm, and other necessary dependencies.
+
+runs:
+  # Composite action to setup Node.js, pnpm, and install project dependencies
+  # This action ensures that the development environment is correctly set up with the required Node.js version, pnpm package manager, and project dependencies.
+  using: composite
+  steps:
+    - name: Install pnpm
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+    - name: Setup Nodejs
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: "24"
+        cache: "pnpm"
+        cache-dependency-path: "pnpm-lock.yaml"
+    - name: Install dependencies
+      # Install project dependencies using pnpm with frozen lockfile to ensure consistency across environments. Fail if the lockfile is out of sync.
+      # why shell is specified as bash
+      # By default, GitHub Actions uses sh for running commands.
+      # Specifying shell as bash ensures that the command runs in a bash shell, which may be necessary for certain scripts or commands that rely on bash-specific features.
+      shell: bash
+      run: pnpm install --frozen-lockfile

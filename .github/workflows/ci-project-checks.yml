@@ -1,42 +1,74 @@
+---
 name: CI Project Checks
-
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
-
+"on":
+  push: null
+  pull_request: null
+  workflow_dispatch: null
 permissions:
   contents: read
 
-jobs:
-  project-checks:
-    name: Run project checks
-    runs-on: ubuntu-latest
+# Concurrency settings to ensure only one workflow run per branch or pull request is active at a time and to cancel any in-progress runs for the same branch or pull request.
+concurrency:
+  # Ensure that only one workflow run per branch or pull request is active at a time.
 
+  group: ${{ github.workflow }}-${{ github.event_name}}-${{ github.event.pull_request.number || github.ref }}
+  # Cancel any in-progress runs for the same branch or pull request to avoid redundant executions.
+  cancel-in-progress: ${{github.event_name == 'pull_request'}}
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        # uses: actions/checkout@FULL_COMMIT_SHA # v7
+        # Get the SHA from the action’s official GitHub repository https://github.com/actions/checkout/tags
+        # Replace FULL_COMMIT_SHA with the desired commit SHA for the checkout action.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Nodejs
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: "pnpm"
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
+      # Setup the project by installing Node.js, pnpm, and project dependencies using the custom setup-projects action.
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
       - name: Lint
         run: pnpm lint
 
-      - name: Type Check
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # Setup the project by installing Node.js, pnpm, and project dependencies using the custom setup-projects action.
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
+      - name: Typecheck
         run: pnpm typecheck
-
-      - name: Unit Tests
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # Setup the project by installing Node.js, pnpm, and project dependencies using the custom setup-projects action.
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
+      - name: Unit tests
         run: pnpm test:unit
-
+  build:
+    name: Build web app
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck, unit-tests]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # Setup the project by installing Node.js, pnpm, and project dependencies using the custom setup-projects action.
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
       - name: Build web app
         run: pnpm build:web
+      - name: Upload web build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dairy-web-build
+          path: packages/web/out
+          if-no-files-found: error
+          retention-days: 7
