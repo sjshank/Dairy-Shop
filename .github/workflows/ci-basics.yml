@@ -19,6 +19,6 @@ jobs:
 
       - name: Show runner information
         run: |
-          echo "Workflow is running"
+          echo "Workflow is running on ${{ runner.os }}"
           echo "Event: ${{ github.event_name }}"
           echo "Repository: ${{ github.repository }}"
