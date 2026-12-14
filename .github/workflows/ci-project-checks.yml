@@ -31,7 +31,7 @@ jobs:
     name: Unit Tests
     uses: ./.github/workflows/reusable-check.yml
     with:
-      check: test:unit
+      check: unit-tests
   build:
     name: Build web app
     runs-on: ubuntu-latest
