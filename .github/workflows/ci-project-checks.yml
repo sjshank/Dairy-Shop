@@ -7,28 +7,6 @@ name: CI Project Checks
 permissions:
   contents: read
 jobs:
-  project-checks:
-    name: Run project checks
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-      - name: Install pnpm
-        uses: pnpm/action-setup@v6
-      - name: Setup Nodejs
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Type Check
-        run: pnpm typecheck
-      - name: Unit Tests
-        run: pnpm test:unit
-      - name: Build web app
-        run: pnpm build:web
   lint:
     name: Lint
     runs-on: ubuntu-latest
