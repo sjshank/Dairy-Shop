@@ -1,0 +1,82 @@
+# Deploys the production web build to Cloudflare Pages.
+# This workflow is started manually and does not run on pushes or pull requests.
+name: Deploy Production
+
+on:
+  # Allow authorized repository maintainers to start this deployment manually.
+  workflow_dispatch:
+
+# Limit the workflow token to read-only repository access.
+permissions:
+  contents: read
+
+# Serialize production deployments so artifacts and deployments do not overlap.
+# A running deployment will finish rather than being cancelled by a new run.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  build-production:
+    name: Build Production
+    # Build the production environment and expose its web artifact for the next step.
+    uses: ./.github/workflows/cloudflare-release.yml
+    with:
+      environment: production
+
+  deploy-production:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: "11.25.0"
+
+      - name: Initialize Wrangler workspace
+        run: |
+          pnpm init --no-init-package-manager
+          pnpm config set --location project allowBuilds '{"esbuild":true,"workerd":true}' --json
+
+      # Retrieve the web bundle produced by the production build job.
+      # Keeping the artifact separate makes the build and deployment steps easier to audit.
+      - name: Download production artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dairy-web-production
+          path: web-build
+
+      # Publish the downloaded build to the production project with Wrangler.
+      # The deployment output URL is saved on this step for the verification step below.
+      - name: Deploy to Cloudflare Pages
+        id: deploy-pages
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
+        with:
+          # The API token used for authentication with Cloudflare.
+          apiToken:
+            ${{ secrets.CLOUDFLARE_API_TOKEN }}
+            # The Cloudflare account ID associated with the project.
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          packageManager: pnpm
+          wranglerVersion: "4.173.1"
+          # The command to deploy the web build to the production project.
+          command: pages deploy web-build --project-name=dairy-shop --branch=main
+
+      # Confirm that the deployment URL exists and serves the expected production route.
+      # Retries allow Cloudflare a short period to finish making the new deployment reachable.
+      - name: Verify Deployment
+        env:
+          DEPLOY_URL: ${{ steps.deploy-pages.outputs.deployment-url }}
+        run: |
+          test -n "$DEPLOY_URL"
+          for path in / /products/; do
+            curl --fail --location --silent --show-error \
+              --retry 5 --retry-delay 3 --retry-all-errors \
+              --max-time 30 --output /dev/null \
+              "${DEPLOY_URL%/}$path"
+          done
