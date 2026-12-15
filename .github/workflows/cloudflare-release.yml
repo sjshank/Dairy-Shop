@@ -1,0 +1,70 @@
+# Shared CI and build workflow for Cloudflare deployments.
+#
+# This reusable workflow is invoked by environment-specific workflows, such as
+# deploy-staging.yml, after selecting the target deployment environment.
+name: Cloudflare Release
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "Deployment environment"
+        required: true
+        type: string
+        default: "staging"
+
+permissions:
+  # Only repository reads and artifact uploads are required for this workflow.
+  contents: read
+
+jobs:
+  # Run source validation in parallel before starting the build.
+  lint:
+    name: Lint
+    uses: ./.github/workflows/ci-shared-checks.yml
+    with:
+      check: lint
+
+  typecheck:
+    name: Typecheck
+    uses: ./.github/workflows/ci-shared-checks.yml
+    with:
+      check: typecheck
+
+  unit-tests:
+    name: Unit Tests
+    uses: ./.github/workflows/ci-shared-checks.yml
+    with:
+      check: unit-tests
+
+  build:
+    name: Build ${{ inputs.environment }}
+    # Do not build until all required quality checks complete successfully.
+    needs: [lint, typecheck, unit-tests]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Install Node.js, pnpm, and project dependencies through the shared setup action.
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
+
+      - name: Build web app
+        env:
+          # Keep static asset and route links scoped to the deployed base path.
+          NEXT_PUBLIC_BASE_PATH: "/Dairy-Shop"
+          # Use the environment-specific API URL, or an empty URL if none is configured.
+          NEXT_PUBLIC_API_BASE_URL: ${{ (inputs.environment == 'staging' && vars.STAGING_API_BASE_URL) || (inputs.environment == 'production' && vars.PRODUCTION_API_BASE_URL) || '' }}
+          TARGET_ENVIRONMENT: ${{ inputs.environment }}
+        run: pnpm build:web
+
+      - name: Upload web build artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          # The environment name keeps staging and production artifacts separate.
+          name: dairy-web-${{ inputs.environment }}
+          path: packages/web/out
+          if-no-files-found: error
+          retention-days: 7
