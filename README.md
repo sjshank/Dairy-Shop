@@ -147,6 +147,26 @@ Root `.env`, read by the dal scripts, the seed script and the local API:
 
 `packages/web/.env.local`: `NEXT_PUBLIC_API_BASE_URL=http://localhost:4000`.
 
+## Vercel staging deployment
+
+The manual **Deploy Staging Vercel** GitHub Actions workflow runs lint, typecheck,
+and unit tests before building and deploying to a dedicated staging Vercel project.
+
+- Set the project's root directory to the repository root, framework preset to
+  **Other**, build command to `pnpm build:web`, and output directory to
+  `packages/web/out`.
+- In the project's **Production** environment, set `NEXT_PUBLIC_BASE_PATH` to an
+  empty value and `NEXT_PUBLIC_API_BASE_URL` to the staging HTTPS API URL. These
+  values are embedded at build time; without a hosted API, API features will not
+  work for remote visitors.
+- Add `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and the **staging** `VERCEL_PROJECT_ID` as
+  secrets in the GitHub `staging` environment. The workflow deploys with
+  `--prod` to give the staging project a stable URL; do not use the production
+  project's ID.
+- Start the workflow from GitHub Actions. Its smoke tests access the unique
+  deployment URL, which must be publicly reachable without Vercel deployment
+  protection.
+
 ## Application routes
 
 | Route                                 | Page                                                                      | Access          |
