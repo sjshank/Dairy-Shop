@@ -40,7 +40,9 @@ jobs:
           version: "11.25.0"
 
       - name: Initialize Wrangler workspace
-        run: pnpm init
+        run: |
+          pnpm init --no-init-package-manager
+          pnpm config set --location project allowBuilds '{"esbuild":true,"workerd":true}' --json
 
       # Retrieve the web bundle produced by the staging build job.
       # Keeping the artifact separate makes the build and deployment steps easier to audit.
