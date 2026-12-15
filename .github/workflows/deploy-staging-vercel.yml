@@ -70,12 +70,14 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        # The test -n commands check that VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID are all set to non-empty values.
+        # vercel pull --yes --environment=production -> retrieves the project settings and Production environment variables for the Vercel project identified by those IDs
         run: |
           test -n "$VERCEL_TOKEN" && test -n "$VERCEL_ORG_ID" && test -n "$VERCEL_PROJECT_ID" || {
             echo "::error::Vercel staging credentials are not configured."
             exit 1
           }
-          vercel pull --yes --environment=production
+          vercel pull --yes --environment=production 
 
       # Builds once on the runner into .vercel/output, Vercel's prebuilt artifact format.
       - name: Build Vercel artifact

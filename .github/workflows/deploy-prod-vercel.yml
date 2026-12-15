@@ -1,0 +1,123 @@
+# Manually deploys the Production web app to its dedicated Vercel project.
+#
+# The workflow_dispatch trigger makes this deployment an explicit, operator-initiated
+# action. Before it runs, ensure the Production GitHub Environment provides:
+#   - VERCEL_TOKEN:       Vercel API token with deployment access
+#   - VERCEL_ORG_ID:      Vercel team/organization ID
+#   - VERCEL_PROJECT_ID:  ID of the dedicated Production Vercel project
+#
+# Checks must pass before the build and deploy job starts. Concurrency is serialized
+# so a running Production deployment is not cancelled when another one is requested.
+name: Deploy Production Vercel
+
+on:
+  # Run from the GitHub Actions tab rather than deploying on every push.
+  workflow_dispatch:
+
+# The workflow only needs the repository contents; deployment uses a Vercel token.
+permissions:
+  contents: read
+
+# Prevent overlapping deployments to this Vercel project.
+concurrency:
+  group: deploy-production-vercel
+  cancel-in-progress: false
+
+jobs:
+  # Each reusable workflow runs independently on its own runner.
+  lint:
+    name: Lint
+    uses: ./.github/workflows/ci-shared-checks.yml
+    with:
+      check: lint
+
+  typecheck:
+    name: Typecheck
+    uses: ./.github/workflows/ci-shared-checks.yml
+    with:
+      check: typecheck
+
+  unit-tests:
+    name: Unit Tests
+    uses: ./.github/workflows/ci-shared-checks.yml
+    with:
+      check: unit-tests
+
+  deploy-production:
+    name: Build and Deploy Production
+    # A failed check prevents the build and deploy job from starting.
+    needs: [lint, typecheck, unit-tests]
+    runs-on: ubuntu-latest
+    # Environment-scoped secrets and any configured protection rules apply here.
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Sets up Node and pnpm, then installs the locked workspace dependencies.
+      - name: Setup project
+        uses: ./.github/actions/setup-projects
+
+      # Pin the CLI version so a new release cannot unexpectedly change the workflow.
+      - name: Install Vercel CLI
+        run: npm install --global vercel@69.2.0
+
+      # Pull project settings and build-time variables into .vercel on this runner.
+      # "production" is the target of the separate Production project, not the production project.
+      - name: Pull Vercel project settings
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        # The test -n commands check that VERCEL_TOKEN, VERCEL_ORG_ID, and VERCEL_PROJECT_ID are all set to non-empty values.
+        # vercel pull --yes --environment=production -> retrieves the project settings and Production environment variables for the Vercel project identified by those IDs
+        run: |
+          test -n "$VERCEL_TOKEN" && test -n "$VERCEL_ORG_ID" && test -n "$VERCEL_PROJECT_ID" || {
+            echo "::error::Vercel production credentials are not configured."
+            exit 1
+          }
+          vercel pull --yes --environment=production 
+
+      # Builds once on the runner into .vercel/output, Vercel's prebuilt artifact format.
+      - name: Build Vercel artifact
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: vercel build --prod
+
+      # Upload the existing build and assign it to the Production project's production domain.
+      - name: Deploy to Vercel
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          deployment="$(vercel deploy --prebuilt --prod --json --non-interactive)"
+          # Extract and validate the deployment origin before passing it to the next step.
+          url="$(node -e '
+            const result = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            const address = result.deployment?.url ?? result.url;
+            const url = new URL(address);
+            if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+              throw new Error("Vercel returned an invalid deployment URL");
+            }
+            process.stdout.write(url.origin);
+          ' <<< "$deployment")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # Smoke-test both routes after deployment; retries allow time for availability.
+      # This detects failures after the Production domain has already been updated.
+      - name: Verify deployment
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          test -n "$DEPLOY_URL"
+          for path in / /products/; do
+            curl --fail --location --silent --show-error \
+              --retry 5 --retry-delay 3 --retry-all-errors \
+              --max-time 30 --output /dev/null \
+              "${DEPLOY_URL%/}$path"
+          done
