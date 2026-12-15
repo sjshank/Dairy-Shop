@@ -50,7 +50,7 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: dairy-web-staging
-          path: web-build/Dairy-Shop
+          path: web-build
 
       # Publish the downloaded build to the staging project with Wrangler.
       # The deployment output URL is saved on this step for the verification step below.
@@ -75,7 +75,9 @@ jobs:
           DEPLOY_URL: ${{ steps.deploy-pages.outputs.deployment-url }}
         run: |
           test -n "$DEPLOY_URL"
-          curl --fail --location --silent --show-error \
-            --retry 5 --retry-delay 3 --retry-all-errors \
-            --max-time 30 --output /dev/null \
-            "${DEPLOY_URL%/}/Dairy-Shop/products/"
+          for path in / /products/; do
+            curl --fail --location --silent --show-error \
+              --retry 5 --retry-delay 3 --retry-all-errors \
+              --max-time 30 --output /dev/null \
+              "${DEPLOY_URL%/}$path"
+          done

@@ -33,7 +33,7 @@ export const ErrorState = ({ error, onRetry }: { error: Error | null; onRetry?: 
     }
   >
     <AlertTitle>Something went wrong</AlertTitle>
-    {error?.message ?? "Unknown error"}
+    {error?.name ?? "Unknown error"}
   </Alert>
 );
 

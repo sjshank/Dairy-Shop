@@ -53,8 +53,7 @@ jobs:
 
       - name: Build web app
         env:
-          # Keep static asset and route links scoped to the deployed base path.
-          NEXT_PUBLIC_BASE_PATH: "/Dairy-Shop"
+          NEXT_PUBLIC_BASE_PATH: ""
           # Use the environment-specific API URL, or an empty URL if none is configured.
           NEXT_PUBLIC_API_BASE_URL: ${{ (inputs.environment == 'staging' && vars.STAGING_API_BASE_URL) || (inputs.environment == 'production' && vars.PRODUCTION_API_BASE_URL) || '' }}
           TARGET_ENVIRONMENT: ${{ inputs.environment }}
