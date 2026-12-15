@@ -53,6 +53,7 @@ jobs:
 
       - name: Build web app
         env:
+          # why setting at build time: NEXT_PUBLIC_BASE_PATH is used by the web app to determine the base path for routing.
           NEXT_PUBLIC_BASE_PATH: ""
           # Use the environment-specific API URL, or an empty URL if none is configured.
           NEXT_PUBLIC_API_BASE_URL: ${{ (inputs.environment == 'staging' && vars.STAGING_API_BASE_URL) || (inputs.environment == 'production' && vars.PRODUCTION_API_BASE_URL) || '' }}
