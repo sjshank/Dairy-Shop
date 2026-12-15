@@ -65,7 +65,8 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           packageManager: pnpm
           wranglerVersion: "4.173.1"
-          command: pages deploy web-build --project-name=dairy-shop-github-staging --branch=main
+          # The command to deploy the web build to the staging project.
+          command: pages deploy web-build --project-name=dairy-shop-staging --branch=main
 
       # Confirm that the deployment URL exists and serves the expected staging route.
       # Retries allow Cloudflare a short period to finish making the new deployment reachable.
