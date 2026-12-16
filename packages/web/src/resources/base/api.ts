@@ -1,4 +1,5 @@
 import FetchClient from "./fetch-client";
+import GraphqlClient from "./graphql-client";
 
 /** Every resource returned by the API has a string id. */
 export interface ResourceModel {
@@ -16,6 +17,7 @@ export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://loca
  */
 export abstract class BaseApi<RM extends ResourceModel, WM = Omit<RM, "id">> {
   protected client = new FetchClient(API_BASE_URL);
+  protected graphqlClient = new GraphqlClient(`${API_BASE_URL}/graphql`);
 
   /**
    * @param endpoint - collection path, e.g. `/products`
@@ -33,6 +35,29 @@ export abstract class BaseApi<RM extends ResourceModel, WM = Omit<RM, "id">> {
   }
 
   /**
+   * Executes a GraphQL query and returns the collection selected by its root field.
+   * @param query - GraphQL document
+   * @param field - root response field containing the collection
+   * @param variables - GraphQL operation variables
+   * @returns resources from the selected field
+   */
+  public async getGraphqlAll<
+    TField extends string,
+    TResponse extends { [key in TField]: RM[] },
+    TVariables extends object,
+  >(query: string, field: TField, variables: TVariables): Promise<TResponse[TField]> {
+    const data = await this.graphqlClient.request<TResponse, TVariables>({
+      query,
+      variables,
+    });
+    const resources = data[field];
+    if (!Array.isArray(resources)) {
+      throw new Error(`GraphQL response field "${field}" was not a list`);
+    }
+    return resources;
+  }
+
+  /**
    * Gets one resource.
    * @param id - resource id
    * @returns resource
@@ -40,6 +65,28 @@ export abstract class BaseApi<RM extends ResourceModel, WM = Omit<RM, "id">> {
   public async findById(id: string): Promise<RM> {
     const { data } = await this.client.fetch<RM>({ endpoint: `${this.endpoint}/${id}` });
     return data;
+  }
+
+  /**
+   * Executes a GraphQL query and returns one nullable resource from its root field.
+   * @param query - GraphQL document
+   * @param field - root response field containing the resource
+   * @param variables - GraphQL operation variables
+   * @returns resource, or null when the field has no result
+   */
+  public async findGraphqlOne<
+    TField extends string,
+    TResponse extends { [key in TField]: RM | null },
+    TVariables extends object,
+  >(query: string, field: TField, variables: TVariables): Promise<TResponse[TField]> {
+    const data = await this.graphqlClient.request<TResponse, TVariables>({
+      query,
+      variables,
+    });
+    if (!Object.hasOwn(data, field)) {
+      throw new Error(`GraphQL response did not include field "${field}"`);
+    }
+    return data[field];
   }
 
   /**

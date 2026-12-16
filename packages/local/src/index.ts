@@ -20,6 +20,10 @@ import {
   updateProduct,
 } from "./lambdas.js";
 
+import { DairyORM } from "@dairy/dal";
+import { container } from "tsyringe";
+import { graphqlHandler } from "./graphql/index.js";
+
 const { PORT: port = "4000", WEB_ORIGIN = "http://localhost:3000" } = process.env;
 
 const app = express();
@@ -41,6 +45,7 @@ const corsPreflight = (req: Request, res: Response, next: NextFunction): void =>
 
 app.disable("x-powered-by");
 app.use(corsPreflight);
+app.use("/graphql", graphqlHandler);
 app.use(express.json({ limit: "100kb" }));
 
 // Health check
@@ -72,6 +77,12 @@ app.delete("/carts/:cartId/items/:productId", removeCartItem);
 app.get("/orders", getOrders);
 app.get("/orders/:orderId", getOrder);
 app.post("/orders", createOrder);
+
+// Bind the DairyORM to the dependency-injection container.
+// why do we need to bind the DairyORM to the container? This allows us to inject the ORM instance wherever it's needed using the dependency-injection container.
+// is this necessary? Yes, it ensures that any part of the application that requires the DairyORM can have it injected automatically by the container.
+// is this recommended flow? Yes, it is a common practice to bind shared services like the ORM to the container for consistent dependency management throughout the application.
+await DairyORM.bindContainer(container, DairyORM, { useClass: DairyORM });
 
 app.listen(Number(port), () => {
   console.log(JSON.stringify({ level: "info", msg: `Dairy API running at http://localhost:${port}` }));
