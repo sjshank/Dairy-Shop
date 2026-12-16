@@ -8,6 +8,7 @@
   "scripts": {
     "start:dev": "nodemon src/index.ts",
     "start": "node --env-file=../../.env --no-warnings=ExperimentalWarning --loader ts-node/esm src/index.ts",
+    "test:unit": "vitest run",
     "typecheck": "tsc --noEmit",
     "cleanup": "rm -rf dist && rm -rf node_modules"
   },
@@ -16,7 +17,10 @@
     "@dairy/lambda-functions": "workspace:^",
     "@dairy/lib": "workspace:^",
     "express": "catalog:local",
-    "reflect-metadata": "catalog:backend"
+    "graphql": "^17.1.0",
+    "graphql-yoga": "^6.2.0",
+    "reflect-metadata": "catalog:backend",
+    "tsyringe": "catalog:backend"
   },
   "devDependencies": {
     "@types/aws-lambda": "catalog:types",
@@ -24,6 +28,7 @@
     "@types/node": "catalog:types",
     "nodemon": "catalog:script",
     "ts-node": "catalog:backend",
-    "typescript": "catalog:core"
+    "typescript": "catalog:core",
+    "vitest": "catalog:test"
   }
 }

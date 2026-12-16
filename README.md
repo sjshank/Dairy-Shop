@@ -88,6 +88,22 @@ pnpm dev:web
 
 Open **http://localhost:3000**. It redirects to `/products` and shows the 5 seeded products. Anyone can browse; to use the cart and orders, register at `/register`. To manage products, sign in as the admin from `.env` (`SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`).
 
+### Run the web package in Docker
+
+The `web` Compose service builds the static site and serves it with Nginx. Start it with:
+
+```bash
+NEXT_PUBLIC_API_BASE_URL=http://localhost:4000 docker compose up --build -d web
+```
+
+Open **http://localhost:3000**. The API still needs to be running separately (for example, with
+`pnpm dev:api`). The API URL is embedded at build time; pass the deployed HTTPS API URL when
+building an image for a remote environment. If port 3000 is already occupied, use another host
+port, for example `WEB_PORT=3001` in the command above.
+
+Stop just the web service with `docker compose stop web`. The PostgreSQL service and its volume are
+not affected.
+
 Quick API check:
 
 ```bash
@@ -100,6 +116,16 @@ curl -X POST http://localhost:4000/auth/register -H 'Content-Type: application/j
 curl http://localhost:4000/auth/me -H "Authorization: Bearer <token from the response>"
 ```
 
+The local API also exposes a read-only GraphQL product query:
+
+```bash
+curl -sS http://localhost:4000/graphql -H 'Content-Type: application/json' \
+  --data-binary '{"query":"query Products($params: ProductParams) { products(params: $params) { id name price } }","variables":{"params":{"search":"milk","category":"MILK"}}}'
+```
+
+`params` may be omitted or null. Omit individual filters you do not need; explicit null values for
+`search` or `category` return a GraphQL `BAD_USER_INPUT` error.
+
 ## Script reference (root `package.json`)
 
 | Command                                                                                 | What it does                                                                                                                                                            | When to use it                                               |
@@ -108,7 +134,7 @@ curl http://localhost:4000/auth/me -H "Authorization: Bearer <token from the res
 | `pnpm dev`                                                                              | Runs `@dairy/local` (API on :4000) and `@dairy/web` (Next on :3000) in parallel.                                                                                        | Day-to-day development.                                      |
 | `pnpm dev:api`                                                                          | `nodemon` + `ts-node/esm` Express server. It restarts on changes in `local`, `lambda` and `dal`.                                                                        | Backend-only work, or to see API logs separately.            |
 | `pnpm dev:web`                                                                          | `next dev` on port 3000.                                                                                                                                                | Frontend-only work.                                          |
-| `pnpm db:up` / `pnpm db:down`                                                           | Starts or stops the Docker PostgreSQL container from `compose.yaml`.                                                                                                    | If you use Docker instead of a native Postgres.              |
+| `pnpm db:up` / `pnpm db:down`                                                           | `db:up` starts PostgreSQL; `db:down` stops and removes Compose containers, including web if running.                                                                    | If you use Docker instead of a native Postgres.              |
 | `pnpm db:create`                                                                        | Creates the `DB_NAME` database if it does not exist (needs `CREATEDB`).                                                                                                 | First-time setup.                                            |
 | `pnpm db:migrate`                                                                       | Creates the `dairy` schema if needed and runs pending TypeORM migrations.                                                                                               | After pulling new migrations.                                |
 | `pnpm db:revert`                                                                        | Reverts the most recent migration.                                                                                                                                      | When undoing a migration during development.                 |

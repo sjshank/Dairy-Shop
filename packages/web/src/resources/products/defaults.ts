@@ -29,5 +29,7 @@ export const productKeys = {
   all: ["products"] as const,
   lists: () => [...productKeys.all, "list"] as const,
   list: (filters: ProductFiltersModel) => [...productKeys.lists(), filters] as const,
+  graphqlList: (filters: ProductFiltersModel) => [...productKeys.lists(), "graphql", filters] as const,
   detail: (id: string) => [...productKeys.all, "detail", id] as const,
+  graphqlDetail: (id: string) => [...productKeys.all, "graphql", "detail", id] as const,
 };

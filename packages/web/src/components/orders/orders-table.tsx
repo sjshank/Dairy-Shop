@@ -1,19 +1,10 @@
-import {
-  Chip,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-} from "@mui/material";
+import { Chip, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { useRouter } from "next/router";
 import { ReactNode } from "react";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/states";
 import { PageHeader } from "@/components/layout/page-header";
 import { formatCurrency, formatDateTime } from "@/lib/format";
-import { useOrders } from "@/resources/orders";
+import { useGraphqlOrders } from "@/resources/orders";
 
 /**
  * Order history table; clicking a row opens the order detail page.
@@ -21,7 +12,7 @@ import { useOrders } from "@/resources/orders";
  */
 export const OrdersTable = (): ReactNode => {
   const router = useRouter();
-  const { data: orders, isPending, isError, error, refetch } = useOrders();
+  const { data: orders, isPending, isError, error, refetch } = useGraphqlOrders();
 
   return (
     <>
@@ -29,7 +20,12 @@ export const OrdersTable = (): ReactNode => {
       {isPending && <LoadingState label="Loading orders" />}
       {isError && <ErrorState error={error} onRetry={() => refetch()} />}
       {orders?.length === 0 && (
-        <EmptyState title="No orders yet" description="Orders appear here after checkout." actionLabel="Start shopping" actionHref="/products" />
+        <EmptyState
+          title="No orders yet"
+          description="Orders appear here after checkout."
+          actionLabel="Start shopping"
+          actionHref="/products"
+        />
       )}
       {orders && orders.length > 0 && (
         <TableContainer component={Paper}>

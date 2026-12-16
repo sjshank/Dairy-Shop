@@ -5,7 +5,7 @@ import { ReactNode } from "react";
 import { EmptyState, ErrorState, LoadingState } from "@/components/common/states";
 import { PageHeader } from "@/components/layout/page-header";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { useProducts } from "@/resources/products";
+import { useGraphqlProducts } from "@/resources/products";
 import { useIsAdmin } from "@/stores/auth";
 import { useProductFilters } from "@/stores/product-filters";
 import { ProductCard } from "./product-card";
@@ -18,7 +18,7 @@ import { ProductFilters } from "./product-filters";
 export const ProductList = (): ReactNode => {
   const filters = useProductFilters();
   const debouncedFilters = useDebouncedValue(filters);
-  const { data: products, isPending, isFetching, isError, error, refetch } = useProducts(debouncedFilters);
+  const { data: products, isPending, isFetching, isError, error, refetch } = useGraphqlProducts(debouncedFilters);
   const isAdmin = useIsAdmin();
 
   return (

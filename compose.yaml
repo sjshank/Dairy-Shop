@@ -1,19 +1,51 @@
+# Defines the Docker Compose services managed by this file.
 services:
+  # Configures the PostgreSQL database service.
   postgres:
+    # Uses the PostgreSQL 16 Alpine image for a lightweight database container.
     image: postgres:16-alpine
+    # Configures environment variables for PostgreSQL initialization.
     environment:
+      # Sets the PostgreSQL database owner username.
       POSTGRES_USER: dairy_user
+      # Sets the password for the PostgreSQL database owner.
       POSTGRES_PASSWORD: dairy_password
+      # Creates this database when the PostgreSQL container initializes.
       POSTGRES_DB: dairy_shop
+    # Maps host ports to container ports.
     ports:
+      # Exposes container port 5432 as host port 5433.
       - "5433:5432"
+    # Configures persistent storage for the database.
     volumes:
+      # Mounts a named volume at PostgreSQL's data directory.
       - dairy-pg-data:/var/lib/postgresql/data
+    # Configures health monitoring for the PostgreSQL container.
     healthcheck:
+      # Runs pg_isready to verify that the PostgreSQL service accepts connections.
       test: ["CMD-SHELL", "pg_isready -U dairy_user -d dairy_shop"]
+      # Runs the health check every 5 seconds.
       interval: 5s
+      # Allows each health-check attempt to run for up to 5 seconds.
       timeout: 5s
+      # Marks the container unhealthy after 10 failed health checks.
       retries: 10
 
+  # Builds and serves the statically exported web package.
+  web:
+    build:
+      # Use the repository root so the build can access pnpm workspace files.
+      context: .
+      # Keep the web-specific Dockerfile with its package.
+      dockerfile: packages/web/Dockerfile
+      # The static frontend embeds this public API URL during its build.
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:4000}
+    # Publish Nginx's port on localhost; override WEB_PORT if 3000 is occupied.
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:80"
+
+# Declares Docker volumes used by the services.
 volumes:
+  # Creates a persistent named volume for PostgreSQL data.
   dairy-pg-data:
